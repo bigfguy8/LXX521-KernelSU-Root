@@ -1,4 +1,28 @@
-02a681928e86ff82b37b247715b45f81c5b1d4213bbb5d5bd071303cedab2d0e  init_boot_stock.img
-fec37609e7b48d38b84686b4f82c0305e9d07cf3fbc9ecdd381a95ccec8e9573  init_boot-patched.img
-6701e85ce44b655d6f015002fe48f89cb6041f5d30b35aced5cdb27c0dad568e  kernelsu-lkm-android14-6.1.ko
-eff4b9df6dc438a3fee3b298e4fb87843e7c95f16b6daabdd3161d51968ba2ff  kernelsu-manager.apk
+# Known-good files for the Lava Play Ultra 5G (lxx521 / MT6878).
+#
+# These are reference hashes, not downloads. `sha256sum -c SHA256SUMS` will
+# report missing files for anything you have not downloaded yourself.
+#
+# --- Android 16, B_V09_261104 ---------------------------------------------
+# Full Lava service package. Source only: never flash it wholesale.
+b1afdc46d3291af475c09488ce601c66945c4cc4ec8536a826b082762b77fd3a  LAVA_LXX521_SW_B_V09_HW_V1.0_20261104.zip
+# Stock init_boot from that package. Patch base and rollback image.
+343a5fe09b0bebda4b9468da2a1402b85b5636b69f51076014e5671784d011fc  init_boot_stock_261104.img
+#
+# Companion partitions from the same package, for reference.
+775fa50c4d91223238af0c3e190cfe711c572e7a81ad86d2f4a2a106979d36a1  boot_261104.img
+a7b7489a2b8ccfec5d164b1c391413c638f584fe6f72c1687a2e5eae687fe15a  vbmeta_261104.img
+623d091da302c74b4de0470c0ebb4e639f3093a5506e39f8da736e30b49ca901  vendor_boot_261104.img
+290778ca31103654a9b7bb5d73bd8314e5c86e1dc80b1a38e59380820fa572ab  dtbo_261104.img
+#
+# --- Android 15, SW_V13 (legacy) ------------------------------------------
+# CI base image from the previous workflow. Not a substitute for a backup of
+# your own device's stock partition.
+02a681928e86ff82b37b247715b45f81c5b1d4213bbb5d5bd071303cedab2d0e  init_boot_stock_sw_v13.img
+#
+# --- KernelSU-Next v3.4.2 tools -------------------------------------------
+# Downloaded and verified by scripts/patch-init-boot.sh. Never committed.
+961d2ef0e135a71d2620f10ebdc6932ff5b43069c5cf7da595fba5ab666c4b72  aarch64_android14-6.1_kernelsu.ko
+2771a2ae989b522b5d70f3288ad5a2f379488962d09c1fe11e13a745eba89362  ksud-aarch64-linux-android
+4d22f89416e7eef8f684f1ed03d2bea19da33c7d41266546e94fd7d1f6cbeca9  ksud-x86_64-unknown-linux-musl
+774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58  KernelSU_Next_v3.4.2_33355-release.apk

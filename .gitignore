@@ -1,25 +1,36 @@
-# Binary artifacts live on GitHub Releases, not in Git
+# Firmware, images and other binaries are never tracked.
+# They live in releases or stay on your own machine.
 *.img
-*.ko
-*.apk
 *.zip
+*.bin
+*.apk
+*.ko
 *.tar
 *.tar.gz
-*.bin
+*.7z
 
-# Upstream/download scratch
-kernelsu-lkm-*.ko
-Lava-lxx521-Ultimate-Module-*.zip
-lxx521_ultimate_module/
+# Patch working directories
+out/
+output/
+tools/
+.tools/
 extracted_output/
 rebuild/
 ramdisk_extract/
 ramdisk_extracted/
-ksu-v3.4.2-tmp/
 ksu-next/
-magiskboot
+ksu-v3.4.2-tmp/
 backups/
+magiskboot
 
-# Editor/backup noise
+# Scratch files from flashing and debugging
+fastboot_vars.txt
+*.log
+*.part
+
+# Editor and OS noise
 *.bak
 *.backup
+*~
+.DS_Store
+Thumbs.db

@@ -1,115 +1,158 @@
-# KernelSU-Next for Lava Play Ultra 5G (lxx521)
+# KernelSU-Next for the Lava Play Ultra 5G (lxx521)
 
-**Root access delivered via patched `init_boot` ramdisk. No TWRP recovery images are produced.**
+Root for the Lava Play Ultra 5G (`lxx521`, MediaTek MT6878) by patching the
+`init_boot` ramdisk with KernelSU-Next.
 
-This repository provides **KernelSU-Next root access** for the Lava Play Ultra 5G (lxx521 / MT6878). The workflow builds a patched boot image with KernelSU embedded, the KSUD daemon, and the Manager APK.
+Nothing here is a prebuilt root image. This repository is documentation,
+checksums and a patching script. You bring the stock `init_boot.img` from your
+own phone (or from an official Lava service package), verify it against the
+hash below, and patch it on your own machine. That way you never have to trust
+a rooted image someone else uploaded.
 
-## ⚠️ Workflow Status: KernelSU-Only
+## Supported builds
 
-The TWRP `vendor_boot` build has been **removed** from the workflow. The current workflow (`build-lxx521.yml`) produces **KernelSU root only** and consistently succeeds in ~15 seconds (down from 10-70+ minutes with TWRP).
+| Build | Android | Kernel | Slot in our test device | KernelSU-Next LKM |
+| --- | --- | --- | --- | --- |
+| `B_V09_261104` | 16 (SDK 36) | `6.1.145-android14-11` | `b` | **Unverified** on this kernel |
+| `SW_V13` | 15 (SDK 35) | `6.1.115-android14-11` | `a` | Works (see `legacy/android-15`) |
 
-**8 consecutive successful workflow runs** (Run #47166951326, #47166354652, #47163695189, #47156650422, #47123050573, ...)
+Android 16 build details, hashes and a verification checklist are in
+[`docs/android-16-b-v09-261104.md`](docs/android-16-b-v09-261104.md).
 
-## 📦 What's Built
+Android 15 notes stay available in
+[`docs/android-15-sw-v13-legacy.md`](docs/android-15-sw-v13-legacy.md). The
+original Android 15 work, findings and CI live on the `legacy/android-15`
+branch.
 
-The workflow `.github/workflows/build-lxx521.yml` produces 5 artifacts:
+### About the unverified LKM
 
-| Artifact | Size | Description |
-|----------|------|-------------|
-| `init_boot-patched.img` | 8MB | **Patched boot image** with ksuinit + LKM + kernelsu.ko |
-| `init_boot_stock.img` | 8MB | **Stock boot image** for rollback |
-| `kernelsu-lkm-android14-6.1.ko` | 541KB | **Kernel module** (LKM) |
-| `kernelsu-manager.apk` | 16MB | **Manager APK** (`com.rifsxd.ksunext`) |
-| `ksud-aarch64-linux-android` | 7MB | **KSUD daemon** binary |
+KernelSU-Next ships one kernel module per KMI. The pinned module is built for
+`aarch64_android14-6.1` and was tested on Android 15 with kernel `6.1.115`.
+Android 16 uses kernel `6.1.145` with the same KMI, so the module is expected to
+load, but nobody has run it on this build yet. Treat the first boot as an
+experiment and keep the stock image one command away.
 
-**All 5 artifacts are verified with `sha256sum -c SHA256SUMS` on every successful run.**
+## Read this before flashing
 
-## 🛠️ Workflow
+- **Never cross-flash.** Android 15 and Android 16 `init_boot` images are not
+  interchangeable. Verify the hash before every flash.
+- **Flash the active slot only.** Ask the bootloader with
+  `fastboot getvar current-slot`, then flash `init_boot_<slot>`.
+- **`init_boot` is not `boot` or `vendor_boot`.** Flashing the wrong partition
+  will not boot.
+- **Never flash** `preloader`, `lk`, `tee`, `super`, `userdata`, `nvram`,
+  `nvdata`, `modem` or `persist`.
+- Unlocking the bootloader wipes all user data.
+- Keep the stock `init_boot` for your build. That file is your rollback.
 
-- **Single job**: `KernelSU-Next init_boot`
-- **Trigger**: `workflow_dispatch` (manual only)
-- **Duration**: ~15 seconds
-- **Hardening**: `cancel-in-progress: true`, `curl -fSL --retry 3`, ANDROID! magic header validation
-- **TWRP job**: Removed (eliminated 7+ unbound variable errors)
+## Requirements
 
-## 📦 Version Policy
+- Linux, or Termux on Android, with `bash`, `curl` (or `wget`) and `sha256sum`.
+- `adb` and `fastboot` from platform-tools.
+- An unlocked bootloader with USB debugging enabled.
+- About 8 MiB of free space for the image, plus roughly 10 MB for the pinned
+  tools.
 
-- **Canonical version**: `v3.4.2` (KernelSU-Next v3.4.2)
-- **LKM, manager APK, and ksud always match** (from one release)
-- **KMI**: `android14-6.1` (pinned)
-- **Manager package**: `com.rifsxd.ksunext` (v3.4.2; old `me.weishu.kernelsu` v3.3.1 stays installed separately)
+## Verify the stock image
 
-**Release**: [v1.0-ksu-lxx521](https://github.com/bigfguy8/TWRP-Lava-Play-Ultra-lxx521-KernelSU/releases/tag/v1.0-ksu-lxx521)
-
-## 📋 Before You Flash
-
-1. **Back up stock partitions** - Keep a copy of your device's stock `init_boot_a` (`51ff3ad4...` hash). Never use the Release `init_boot_stock.img` (`02a6819...`) as the rollback image - use your on-device backup only.
-2. **Verify downloaded files**:
-   ```bash
-   sha256sum -c SHA256SUMS
-   ```
-   All 5 lines must say `OK`.
-3. **Battery**: 70% or better
-4. **Bootloader**: Unlocked
-5. **Active slot**: Should report `a`
-   ```bash
-   fastboot getvar current-slot
-   ```
-
-## ✅ Install (Root)
+Extract `init_boot.img` from your own build or from the official Lava service
+package. Then pick the line that matches your phone exactly:
 
 ```bash
-fastboot flash init_boot_a init_boot-patched.img
-fastboot --set-active=a
+# Android 16, B_V09_261104
+sha256sum init_boot.img
+# 343a5fe09b0bebda4b9468da2a1402b85b5636b69f51076014e5671784d011fc
+
+# Android 15, SW_V13
+sha256sum init_boot.img
+# 02a681928e86ff82b37b247715b45f81c5b1d4213bbb5d5bd071303cedab2d0e
+```
+
+If the hash does not match, stop. Do not patch and do not flash.
+
+The full list of known-good hashes is in [`SHA256SUMS`](SHA256SUMS).
+
+## Patch locally
+
+```bash
+./scripts/patch-init-boot.sh --build a16 --stock /path/to/init_boot.img --out ./out
+```
+
+What the script does:
+
+1. Checks the stock image hash against the build you selected, and refuses the
+   other build's image instead of letting you cross-flash.
+2. Downloads the pinned KernelSU-Next `v3.4.2` patcher and LKM, and verifies
+   both SHA-256 hashes before running anything.
+3. Runs the official `ksud boot-patch`, which installs `ksuinit` as `/init`,
+   keeps the real init as `/init.real`, and embeds `kernelsu.ko`.
+4. Checks the output starts with the `ANDROID!` magic and prints its SHA-256.
+
+Options:
+
+| Flag | Meaning |
+| --- | --- |
+| `--build a16\|a15` | Selects the expected stock hash. Default `a16`. |
+| `--stock PATH` | Stock `init_boot.img`. Default `./init_boot.img`. |
+| `--out DIR` | Output directory. Default `./out`. |
+| `--kmi KMI` | Kernel module interface. Default `android14-6.1`. |
+| `--ksud PATH` | Use an already downloaded, hash-pinned `ksud` binary. |
+| `--lkm PATH` | Use an already downloaded, hash-pinned `kernelsu.ko`. |
+| `--with-manager` | Also download the matching manager APK. |
+
+Pass `--help` for the full list.
+
+## Flash
+
+```bash
+adb reboot bootloader
+fastboot getvar current-slot          # expect b on this Android 16 build
+fastboot flash init_boot_b out/init_boot_patched_a16_261104.img
 fastboot reboot
 ```
 
-Then install the matching **v3.4.2** KernelSU-Next manager APK from the same build. It installs as **`com.rifsxd.ksunext`** (the old `me.weishu.kernelsu` app stays installed separately). **Open the new app once** — it contains `lib/arm64-v8a/libksud.so` and extracts `/data/adb/ksud`. After reboot, check that the module system is alive:
+Use `init_boot_a` instead if `current-slot` reports `a`.
+
+Then install the manager APK from the same KernelSU-Next release, open it once
+so it extracts `/data/adb/ksud`, and reboot.
+
+## Verify root
 
 ```bash
-adb shell "ls -l /data/adb/ksud /data/adb/modules 2>/dev/null"
-adb shell "dumpsys package com.rifsxd.ksunext | grep versionName"
+adb shell su -c id
+# uid=0(root) gid=0(root)
+adb shell ls /data/adb/modules
+adb shell uname -r
 ```
 
-Once `com.rifsxd.ksunext` shows active root and a populated `/data/adb/modules`, the legacy `me.weishu.kernelsu` v3.3.1 app can be uninstalled. If `ksud` is missing, install/open the v3.4.2 app once; if root is missing entirely, reflash the `init_boot` produced by the workflow above.
+In the manager app you should see the KernelSU-Next version, an active
+kernel/root status and the module list. If `su` is missing, or the phone does
+not boot, roll back.
 
-## 🔄 Recovery / Rollback
-
-To remove root, flash **your own stock backup** for the active slot:
+## Rollback
 
 ```bash
-fastboot flash init_boot_a /path/to/your/stock/backup.img
-fastboot --set-active=a
+adb reboot bootloader
+fastboot flash init_boot_b /path/to/init_boot_stock_261104.img
 fastboot reboot
 ```
 
-**Never use the Release `init_boot_stock.img` (`02a6819...`) as this device's rollback image.** Always use your on-device backup with hash `51ff3ad4...`.
+That is the whole recovery path. A bad `init_boot` does not require reflashing
+the full firmware package.
 
-Do not flash `init_boot_stock.img` from this repo to a slot unless its hash matches your backup — slots can differ.
-
-## ⚠️ Warnings
-
-- **Never flash an `init_boot` image to `vendor_boot`** (or the other way around). They are different partitions with different ramdisk roles.
-- **Never flash** `preloader`, `nvram`, `nvdata`, `modem` or `persist`. A bad flash there can hard-brick the phone and erase calibration data.
-- Unlocking the bootloader erases user data.
-- **Verify with `sha256sum -c SHA256SUMS` before every flash.**
-- These are unofficial builds — proceed at your own risk.
-
-## 📦 Binary Artifacts
-
-Release files are hosted on [GitHub Releases](https://github.com/bigfguy8/TWRP-Lava-Play-Ultra-lxx521-KernelSU/releases), not in Git. Only text sources, configuration, `SHA256SUMS` and docs are tracked here.
-
-## Installation Flow Summary
+## Repository layout
 
 ```
-1. Run workflow → download 5 artifacts (verified with SHA256SUMS)
-2. Flash init_boot-patched.img via fastboot
-3. Reboot, open v3.4.2 manager APK (com.rifsxd.ksunext)
-4. Confirm root/modules active
-5. Optionally uninstall legacy me.weishu.kernelsu v3.3.1
-6. To remove root: flash your stock backup via fastboot
+docs/        build notes and verification checklists
+scripts/     patch-init-boot.sh
+SHA256SUMS   known-good stock images and the Android 16 package
 ```
+
+Firmware, stock images and patched images are not tracked here. `.gitignore`
+blocks `*.img`, `*.zip`, `*.bin`, `*.apk` and `*.ko` so they cannot be committed
+by accident.
 
 ## Credits
 
-KernelSU-Next, Magisk (magiskboot), and the lxx521 device tree by fahimfrk.
+KernelSU-Next by the KernelSU-Next team, and the lxx521 device tree work by
+fahimfrk. Stock firmware comes from Lava and is not redistributed here.
