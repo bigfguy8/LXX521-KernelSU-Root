@@ -32,6 +32,21 @@ Android 16 uses kernel `6.1.145` with the same KMI, so the module is expected to
 load, but nobody has run it on this build yet. Treat the first boot as an
 experiment and keep the stock image one command away.
 
+### SuSFS (optional, UNVERIFIED)
+
+SuSFS is not built into the patched `init_boot`. KernelSU-Next v3.4.2 ships it
+as a loadable kernel module, `susfs_guard_lkm.ko`, inside the pinned `ksud`
+binary, and `ksud susfs load` loads it at runtime after root. An
+`android14-6.1` module is embedded, which matches this device's KMI, but it is
+built against the KMI headers rather than Lava's `6.1.145` source. Loading it on
+this build is **UNVERIFIED**.
+
+On the still-stock phone the support query reports "SUSFS operation not
+supported" because no module is loaded yet; that is expected and proves nothing
+either way. Load it with `ksud`, never with a plain `insmod`. Test it only after
+root works, one step at a time, with the order and rollback documented in
+[`docs/android-16-b-v09-261104.md`](docs/android-16-b-v09-261104.md).
+
 ## Read this before flashing
 
 - **Never cross-flash.** Android 15 and Android 16 `init_boot` images are not

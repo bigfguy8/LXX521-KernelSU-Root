@@ -84,6 +84,10 @@ Android 16 stock hash:
 Android 15 stock hash:
   ${A15_STOCK_SHA}
 
+SuSFS is not part of this image. KernelSU-Next ships it as a runtime LKM
+loaded after root with "ksud susfs ..."; its status on this kernel is
+UNVERIFIED. See docs/android-16-b-v09-261104.md for the test order.
+
 This script never flashes anything.
 EOF
 }
@@ -344,5 +348,9 @@ info "  fastboot reboot"
 info ""
 info "Rollback:"
 info "  fastboot flash init_boot_${SLOT_HINT} $STOCK"
+info ""
+info "SuSFS: not enabled by this image. After root, load it with"
+info "  su -c '/data/adb/ksud susfs load --kmi android14-6.1'"
+info "Status on kernel 6.1.145 is UNVERIFIED; see docs/android-16-b-v09-261104.md."
 info ""
 info "No flashing was performed by this script."

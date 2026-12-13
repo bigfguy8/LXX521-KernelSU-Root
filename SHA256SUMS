@@ -26,3 +26,6 @@ a7b7489a2b8ccfec5d164b1c391413c638f584fe6f72c1687a2e5eae687fe15a  vbmeta_261104.
 2771a2ae989b522b5d70f3288ad5a2f379488962d09c1fe11e13a745eba89362  ksud-aarch64-linux-android
 4d22f89416e7eef8f684f1ed03d2bea19da33c7d41266546e94fd7d1f6cbeca9  ksud-x86_64-unknown-linux-musl
 774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58  KernelSU_Next_v3.4.2_33355-release.apk
+#
+# SuSFS has no separate artifact: its guard LKM is embedded in the pinned
+# ksud above. There is intentionally no SuSFS hash in this file.
